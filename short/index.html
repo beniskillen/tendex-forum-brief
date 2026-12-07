@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tendex for Forum · Short</title>
+<meta name="description" content="Tendex is a research terminal for attention markets. Forum keeps the market. Tendex brings the screen, and a path onto the waitlist.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='10' height='10' rx='2' fill='%23f0531c'/%3E%3Crect x='13' width='10' height='10' rx='2' fill='%23f0531c'/%3E%3Crect x='26' width='10' height='10' rx='2' fill='%23f0531c'/%3E%3Crect y='13' width='10' height='10' rx='2' fill='%23f2b8a2'/%3E%3Crect x='13' y='13' width='10' height='10' rx='2' fill='%23f0531c'/%3E%3Crect x='26' y='13' width='10' height='10' rx='2' fill='%23f2b8a2'/%3E%3Crect y='26' width='10' height='10' rx='2' fill='%23f3dbcf'/%3E%3Crect x='13' y='26' width='10' height='10' rx='2' fill='%23f0531c'/%3E%3Crect x='26' y='26' width='10' height='10' rx='2' fill='%23f3dbcf'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<script>
+try {
+  var saved = localStorage.getItem("tendex-theme");
+  if (saved === "dark" || saved === "light") document.documentElement.setAttribute("data-theme", saved);
+} catch (e) {}
+</script>
+<style>
+  :root {
+    --paper: #f6f5f3;
+    --ink: #191410;
+    --soft: #3f3a36;
+    --muted: #6f6a64;
+    --line: #e4e1dc;
+    --card: #fffcf9;
+    --hot: #f0531c;
+    --tile-hot: #f0531c;
+    --tile-mid: #f2b8a2;
+    --tile-soft: #f3dbcf;
+    --nav: rgba(246, 245, 243, 0.92);
+    --ask: #191410;
+    --ask-ink: #f6f5f3;
+    --stage: #131210;
+    --sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  }
+  html[data-theme="dark"] {
+    --paper: #131210;
+    --ink: #f6f5f3;
+    --soft: #d4d0cb;
+    --muted: #a39e97;
+    --line: #2c2a27;
+    --card: #1c1b19;
+    --tile-mid: #6c3824;
+    --tile-soft: #442216;
+    --nav: rgba(19, 18, 16, 0.92);
+    --ask: #f6f5f3;
+    --ask-ink: #191410;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  img { max-width: 100%; display: block; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
+  .skip { position: absolute; left: -999px; }
+  .skip:focus { left: 12px; top: 12px; background: var(--card); padding: 8px 12px; z-index: 20; }
+
+  .mark { display: block; }
+  .mark rect { fill: var(--tile-hot); }
+  .mark .mid { fill: var(--tile-mid); }
+  .mark .soft { fill: var(--tile-soft); }
+
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 22px;
+    background: var(--nav);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(12px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    font-size: 20px;
+  }
+  .top nav { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+  .top nav a {
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .top nav a:hover, .top nav a[aria-current="true"] { color: var(--ink); }
+  .theme {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .theme:hover { border-color: var(--ink); }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 0 22px 72px; }
+  section { padding: 72px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 72px; }
+  .kicker {
+    margin: 0 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  h1, h2, h3 { font-weight: 500; letter-spacing: -0.04em; margin: 0; }
+  h1 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 0.98; max-width: 11em; }
+  h2 { font-size: clamp(1.8rem, 3.4vw, 2.7rem); line-height: 1.05; max-width: 16ch; }
+  .dek { max-width: 38rem; color: var(--soft); font-size: 1.15rem; margin: 18px 0 0; }
+  .hero { display: grid; gap: 40px; align-items: center; padding-top: 56px; }
+
+  .lockup {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    padding: 36px 28px 28px;
+  }
+  .lockup-brand {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .lockup-brand strong {
+    font-size: clamp(2.4rem, 4vw, 3.4rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+  }
+  .tag {
+    margin: 22px 0 0;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .facts { list-style: none; margin: 28px 0 0; padding: 0; }
+  .facts li {
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .facts small, .card small, .split small, .step small {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--hot);
+    margin-bottom: 6px;
+  }
+  .facts strong, .card strong, .split strong {
+    display: block;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    font-size: 1.2rem;
+  }
+  .facts span, .card p, .split p, .step p, .who p {
+    display: block;
+    margin-top: 4px;
+    color: var(--soft);
+  }
+
+  .grid { display: grid; gap: 12px; margin-top: 28px; }
+  .card, .split article, .step {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+    min-width: 0;
+  }
+  .card h3, .step strong {
+    font-size: 1.35rem;
+    font-weight: 500;
+    letter-spacing: -0.03em;
+    margin: 0 0 8px;
+  }
+  .card p, .step p { margin: 0; }
+
+  .stage {
+    margin-top: 28px;
+    background: var(--stage);
+    color: #f6f5f3;
+    border-radius: 28px;
+    overflow: hidden;
+  }
+  .stage a { color: #f6f5f3; }
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #2a2826;
+  }
+  .stage-brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -0.03em; text-decoration: none; }
+  .stage-brand img { width: 22px; height: 22px; border-radius: 5px; }
+  .yc {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #a39e97;
+    border: 1px solid #3a3835;
+    border-radius: 999px;
+    padding: 5px 10px;
+  }
+  .stage-main { display: grid; gap: 22px; padding: 28px 20px 32px; }
+  .stage h3 { font-size: clamp(1.7rem, 3vw, 2.3rem); letter-spacing: -0.04em; max-width: 16ch; }
+  .stage p { margin: 12px 0 0; color: #d4d0cb; }
+  .stage .hot { color: #f0531c; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 500; margin: 0; }
+  .pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .pills li {
+    border: 1px solid #3a3835;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .steps { display: grid; gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .step strong { display: block; }
+
+  .ask {
+    background: var(--ask);
+    color: var(--ask-ink);
+    border-radius: 28px;
+    padding: 36px 28px;
+  }
+  .ask .kicker { color: var(--hot); }
+  .ask h2, .ask .dek { color: var(--ask-ink); }
+  .ask .dek { opacity: 0.82; }
+  .ask-grid { display: grid; gap: 18px; margin-top: 28px; }
+  .ask h3 { font-size: 1.25rem; }
+  .ask p { margin: 6px 0 0; opacity: 0.84; }
+  .mailto {
+    display: inline-block;
+    margin-top: 28px;
+    background: var(--hot);
+    color: #fff;
+    text-decoration: none;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-weight: 500;
+  }
+  .mailto:hover { filter: brightness(1.05); }
+
+  .people { display: grid; gap: 36px; }
+  .who { border-top: 1px solid var(--line); padding-top: 18px; }
+  .who h3 { font-size: 1.8rem; }
+  .role {
+    margin: 6px 0 0;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .shot img {
+    width: 100%;
+    height: 360px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    object-fit: cover;
+    object-position: center 18%;
+  }
+  .who img.portrait { object-position: center 28%; }
+  .visual { margin: 28px 0 0; }
+  .visual img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+  }
+  figcaption { margin-top: 8px; color: var(--muted); font-size: 13px; }
+  .bio { list-style: none; margin: 16px 0 0; padding: 0; }
+  .bio li { padding: 8px 0; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+  .bio a { color: var(--ink); }
+
+  .flow { display: grid; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; }
+  .flow li {
+    display: grid;
+    grid-template-columns: 28px 1fr;
+    gap: 12px;
+    align-items: start;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+  }
+  .flow li::before {
+    counter-increment: step;
+    content: counter(step);
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: var(--hot);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    display: grid;
+    place-items: center;
+  }
+  .flow strong { display: block; font-weight: 500; letter-spacing: -0.03em; }
+  .flow span { display: block; margin-top: 4px; color: var(--soft); }
+  .sources { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+  .sources a {
+    color: var(--ink);
+    text-decoration: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .sources a:hover { border-color: var(--ink); }
+  .note { margin: 18px 0 0; color: var(--muted); font-size: 14px; max-width: 44rem; }
+  .note a { color: var(--ink); }
+  .study { margin-top: 48px; }
+  .study > small, .tactic small { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hot); margin-bottom: 8px; }
+  .tactic { margin-top: 22px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; }
+  .tactic p { margin: 0; }
+  .study figcaption a { color: var(--ink); }
+  .study h3 { font-size: clamp(1.6rem, 3vw, 2.1rem); max-width: 22ch; margin-bottom: 12px; }
+  .study p { max-width: none; color: var(--soft); margin: 12px 0 0; }
+  .study figure { margin: 22px 0 0; }
+  .study img {
+    width: 100%;
+    max-height: 460px;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+  }
+  .stats { display: grid; gap: 10px; margin-top: 22px; }
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .stat strong { display: block; font-size: 1.35rem; font-weight: 500; letter-spacing: -0.03em; }
+  .stat span { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+  .compare { display: grid; gap: 12px; margin-top: 28px; }
+  .compare article { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px; }
+  .compare h3 { font-size: 1.25rem; margin-bottom: 12px; }
+  .compare dl { margin: 0; }
+  .compare dt { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--hot); font-weight: 500; margin-top: 12px; }
+  .compare dt:first-child { margin-top: 0; }
+  .compare dd { margin: 4px 0 0; color: var(--soft); }
+
+  footer { max-width: 1080px; margin: 0 auto; color: var(--muted); font-size: 14px; padding: 28px 22px 48px; }
+  footer p { max-width: 40rem; margin: 0; }
+
+  @media (max-width: 760px) {
+    .top { align-items: flex-start; flex-wrap: wrap; }
+    .top nav { order: 3; width: 100%; }
+    section { padding: 48px 0; }
+    main { padding-left: 16px; padding-right: 16px; }
+    .lockup { padding: 28px 20px 20px; }
+  }
+  @media (min-width: 880px) {
+    .hero { grid-template-columns: 1.05fr 0.95fr; }
+    .grid, .ask-grid { grid-template-columns: repeat(3, 1fr); }
+    .split { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: repeat(3, 1fr); }
+    .compare { grid-template-columns: 1fr 1fr; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    .stage-main { grid-template-columns: 0.8fr 1.2fr; align-items: end; }
+    .people { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#opening">Skip to the brief</a>
+<header class="top">
+  <a class="brand" href="#opening">
+    <svg class="mark" width="22" height="22" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="10" height="10" rx="2.2"/>
+      <rect x="13" width="10" height="10" rx="2.2"/>
+      <rect x="26" width="10" height="10" rx="2.2"/>
+      <rect class="mid" y="13" width="10" height="10" rx="2.2"/>
+      <rect x="13" y="13" width="10" height="10" rx="2.2"/>
+      <rect class="mid" x="26" y="13" width="10" height="10" rx="2.2"/>
+      <rect class="soft" y="26" width="10" height="10" rx="2.2"/>
+      <rect x="13" y="26" width="10" height="10" rx="2.2"/>
+      <rect class="soft" x="26" y="26" width="10" height="10" rx="2.2"/>
+    </svg>
+    Tendex
+  </a>
+  <nav aria-label="Brief">
+    <a href="#opening">Screen</a>
+    <a href="#why">Why</a>
+    <a href="#forum">Pitch</a>
+    <a href="#offer">Offer</a>
+    <a href="#people">People</a>
+    <a href="#ask">Ask</a>
+  </nav>
+  <button class="theme" id="theme" type="button" aria-pressed="false">Dark mode</button>
+</header>
+
+<main>
+  <section class="hero" id="opening">
+    <div>
+      <p class="kicker">Attention market data</p>
+      <h1>A research terminal for attention markets.</h1>
+      <p class="dek">Tendex puts analysis next to attention markets, so a trader can look at both before they act. Forum supplies the market and the index. We bring the research layer, and a path to the traders who want it.</p>
+    </div>
+    <div class="lockup">
+      <div class="lockup-brand">
+        <svg class="mark" width="72" height="72" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="10" height="10" rx="2.2"/>
+          <rect x="13" width="10" height="10" rx="2.2"/>
+          <rect x="26" width="10" height="10" rx="2.2"/>
+          <rect class="mid" y="13" width="10" height="10" rx="2.2"/>
+          <rect x="13" y="13" width="10" height="10" rx="2.2"/>
+          <rect class="mid" x="26" y="13" width="10" height="10" rx="2.2"/>
+          <rect class="soft" y="26" width="10" height="10" rx="2.2"/>
+          <rect x="13" y="26" width="10" height="10" rx="2.2"/>
+          <rect class="soft" x="26" y="26" width="10" height="10" rx="2.2"/>
+        </svg>
+        <strong>Tendex</strong>
+      </div>
+      <p class="tag">Attention market data</p>
+      <ul class="facts">
+        <li>
+          <small>Available today</small>
+          <strong>A market, beside search trends, Wikipedia, and news.</strong>
+          <span>The terminal reads those reference signals next to a market. One page, not three websites.</span>
+        </li>
+        <li>
+          <small>In development</small>
+          <strong>Your index, price, book, and funding rate.</strong>
+          <span>They join the screen when you allow the data. Free, or a small fee. Your terms.</span>
+        </li>
+        <li>
+          <small>Exploring</small>
+          <strong>Further signals, and AI-assisted research.</strong>
+          <span>More signals, then research assistance, once traders are using the terminal.</span>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="why">
+    <p class="kicker">Why Tendex</p>
+    <h2>Legitimise the market. Then keep the traders who take it seriously.</h2>
+    <p class="dek">Attention markets are still traded on a feeling. Tendex is the research layer: a terminal for people who want to be early, and who want the decision to be driven by data. A reliable community of those traders is how the market becomes real.</p>
+    <div class="grid">
+      <article class="card">
+        <small>01 · The terminal</small>
+        <h3>One screen for the decision.</h3>
+        <p>A market, beside the signals behind it. Search trends, Wikipedia, and news today. The index, the price, the book, and the funding rate when you allow them.</p>
+      </article>
+      <article class="card">
+        <small>02 · The community</small>
+        <h3>Serious traders, in early.</h3>
+        <p>Retail and pro traders who want a data-driven way to be first. We teach the market with them, and we add signals as they learn. The ones who are ready go to your waitlist.</p>
+      </article>
+      <article class="card">
+        <small>03 · The access</small>
+        <h3>Our data, readable by an agent.</h3>
+        <p>We record book history from day one. It can't be rebuilt later. A person reads it on the terminal. An agent reaches it through AI-native access. That is the plan for the record, once the terminal is in use.</p>
+      </article>
+    </div>
+    <p class="kicker" style="margin-top:48px">The moat</p>
+    <div class="grid split">
+      <article class="card">
+        <small>Point of difference</small>
+        <h3>The terminal, not another exchange.</h3>
+        <p>No one else is building the research screen for attention markets. Forum is where the trade happens. Tendex is where the trader decides.</p>
+      </article>
+      <article class="card">
+        <small>What we hold</small>
+        <h3>A record the venues do not keep.</h3>
+        <p>Price, attention, and the book, held as our own history. AI-native access is how that history stays useful when the market gets crowded. The trade stays with you.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="forum">
+    <p class="kicker">Forum × Tendex</p>
+    <h2>Legitimise attention markets with data-driven traders.</h2>
+    <p class="dek">Our vision is collaboration with Forum to lead the industry. Forum currently owns a strong first mover advantage. We want to continue to legitimise Attention Markets, by sending traffic interested in gaining an edge through our terminal direct to Forum to trade on your platform.</p>
+    <div class="stage">
+      <div class="stage-bar">
+        <a class="stage-brand" href="https://forum.market/">
+          <img src="../assets/forum-mark.png" width="22" height="22" alt="">
+          Forum
+        </a>
+        <span class="yc">Tendex partnership</span>
+      </div>
+      <div class="stage-main">
+        <div>
+          <p class="hot">The path</p>
+          <h3>Community first. Business development with it.</h3>
+          <ul class="pills">
+            <li>Community</li>
+            <li>Business development</li>
+            <li>Data-driven traders</li>
+          </ul>
+        </div>
+        <div>
+          <p>Our vision is to grow our own terminal by reaching out to traders that fit key market profiles. Institutions, professional traders and those who are looking to get an edge.</p>
+          <p>Our own business development will involve consistent outreach and community building around gaining an edge in Attention markets. We want to make Forum the beneficiary of this traffic in exchange for a strong partnership.</p>
+        </div>
+      </div>
+    </div>
+    <div class="grid split">
+      <article class="card">
+        <small>Forum keeps</small>
+        <h3>The market.</h3>
+        <p>The index, the account, the trading fee, and the brand. Referrals and affiliates come to you first.</p>
+      </article>
+      <article class="card">
+        <small>Tendex brings</small>
+        <h3>The community, and the path.</h3>
+        <p>A focused group of data-driven traders, the business development around them, and the terminal they use to decide. Plans to bring in attention markets from Forum, Polymarket and Kalshi.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="offer">
+    <p class="kicker">TENDEx Market Validation Strategy</p>
+    <h2>Retail and pro traders, onto your waitlist.</h2>
+    <p class="dek">The first traders already follow attention or prediction markets, and they currently check the market and the signals in different places. We help the interested ones find your waitlist. You keep the account, the fee, and the referral.</p>
+    <div class="grid">
+      <article class="card">
+        <small>Now</small>
+        <h3>Partner with top exchange.</h3>
+        <p>To build out the early interest in our Attention terminal, we want to have one clear place for people to apply the insights our product gives. Our community building & social channels will share relevant insights to specific segments of the market that resonate.</p>
+      </article>
+      <article class="card">
+        <small>First 90 days</small>
+        <h3>Send traffic based on mutual interests.</h3>
+        <p>As we conduct our initial outreach & get early users on board we will offer seed access to the platform with early benefits in exchange for market feedback. This traffic will be sent to Forum to create valuable users.</p>
+      </article>
+      <article class="card">
+        <small>Later</small>
+        <h3>Scale based on strongest engagement.</h3>
+        <p>As we understand that strongest patterns of engagement, we will scale our outreach to drive Attention market adoption.</p>
+      </article>
+    </div>
+
+    <figure class="visual">
+      <img src="../assets/dashboards.png" alt="Tendex dashboards of open attention markets, with search, leaders, volume, and liquidity.">
+    </figure>
+
+    <p class="kicker" style="margin-top:48px">How it grows</p>
+    <ol class="steps">
+      <li class="step">
+        <small>Outreach</small>
+        <strong>Foundational Members.</strong>
+        <p>By leveraging the same foundational user strategy as used in top platforms, Tendex will start to reach early audiences to gain feedback on what users want, offering foundational benefits to early engagers. These users will be sent to Forum.</p>
+      </li>
+      <li class="step">
+        <small>Community</small>
+        <strong>Building Engagement.</strong>
+        <p>As users come on board, Tendex will leverage Discord & X to start to build community. We will publish consistent signals around Attention markets & respond to market feedback to allow for a core group to grow with us.</p>
+      </li>
+      <li class="step">
+        <small>Referrals</small>
+        <strong>Incentivise sharing.</strong>
+        <p>Like every great new market, we will leverage user feedback to offer incentives for shareability to encourage our engaged users to invite others to our platform, collaborating with Forum to launch regular campaigns that drive users. This is the same Playbook that took Bybit from laggard to top tier exchange in &lt; 12 months.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="people">
+    <p class="kicker">The Tendex team</p>
+    <h2>Distribution, and the person who built the screen.</h2>
+    <p class="dek">Ben opens the audience. Leo built the terminal.</p>
+    <div class="people">
+      <article class="who">
+        <figure class="shot">
+          <img src="../assets/ben-bybit.jpg" alt="Ben Killen at a Bybit event.">
+          <figcaption>Ben Killen, with professional traders.</figcaption>
+        </figure>
+        <h3>Ben Killen</h3>
+        <p class="role">Growth and distribution</p>
+        <p>He has spent the last two years with professional traders and institutions across Asia Pacific. He brings the early traders to the waitlist, and he can introduce a desk when Forum wants one.</p>
+        <ul class="bio">
+          <li>Asia Pacific · paths to larger institutions in most countries in the region</li>
+          <li>Bybit (launched with BTC perpetual futures), 2024–2026 · professional traders, VIP, and institutional audiences</li>
+          <li>Fortem Media, Head of Business Development, 2023–2026</li>
+          <li>Juicy Fest with The RAW · marketing and talent</li>
+          <li>Advisor, The Collective</li>
+        </ul>
+      </article>
+      <article class="who">
+        <figure class="shot">
+          <img class="portrait" src="../assets/leo-chow.jpg" alt="Leo Chow.">
+          <figcaption>Leo Chow, at his first startup job.</figcaption>
+        </figure>
+        <h3>Leo Chow</h3>
+        <p class="role">Software engineering</p>
+        <p>He built the terminal, and he is adding the reference signals on it. Applied finance, production machine learning models, and software inside some of the world's most profitable banks. He is the person who would put your data on the screen.</p>
+        <ul class="bio">
+          <li>Commonwealth Bank of Australia, 2012–2014 · machine learning models</li>
+          <li>Scientific Reports (part of Nature journal) publication, 2021 · <a href="https://github.com/leockl/helstrom-quantum-centroid-classifier">scikit-learn package</a></li>
+          <li><a href="https://blog.openmesh.network/welcoming-our-new-hires-a-wave-of-talent-joins-openmesh-succeeding-the-open-d-i-hackathon-1d0a7a64cdf9">OpenD/I Hackathon 2023, first place</a></li>
+          <li><a href="https://www.linkedin.com/feed/update/urn:li:activity:7121969779577425920/">SXSW Sydney AI Agent Hackathon 2023, top six</a></li>
+          <li><a href="https://github.com/leockl/tool-ahead-of-time">tool-ahead-of-time</a> · first person to enable tool calling for DeepSeek-R1 before DeepSeek-R1 supported it · 116 GitHub stars</li>
+          <li><a href="https://www.linkedin.com/in/leo-chow-a40b5031/">Senior developer, Westpac Banking Corp</a> · Agentic AI systems</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="ask">
+    <div class="ask">
+      <p class="kicker">The ask</p>
+      <h2>See the screen. Tell us which users matter now.</h2>
+      <p class="dek">We would like to show you what we are building, understand which users matter most to Forum now, and explore whether a small research and discovery collaboration makes sense.</p>
+      <div class="ask-grid">
+        <article>
+          <h3>You keep</h3>
+          <p>The account, the fee, the index, and the brand.</p>
+        </article>
+        <article>
+          <h3>We bring</h3>
+          <p>The screen, and retail and pro traders toward your waitlist.</p>
+        </article>
+        <article>
+          <h3>We ask</h3>
+          <p>Index, price, order book, and funding rate. Free or a small fee. Your terms.</p>
+        </article>
+      </div>
+      <a class="mailto" href="mailto:admin@tendexterminal.com?cc=ben@growthlabsconsulting.xyz&subject=Tendex%20and%20Forum">Write to Tendex</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Tendex · Attention market data</p>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var themeBtn = document.getElementById("theme");
+  function paintTheme() {
+    var dark = root.getAttribute("data-theme") === "dark";
+    themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+    themeBtn.textContent = dark ? "Light mode" : "Dark mode";
+  }
+  paintTheme();
+  themeBtn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("tendex-theme", next); } catch (e) {}
+    paintTheme();
+  });
+
+  var links = Array.prototype.slice.call(document.querySelectorAll(".top nav a"));
+  var sections = links.map(function (link) { return document.querySelector(link.getAttribute("href")); });
+  function mark() {
+    var mid = window.scrollY + 120;
+    var current = 0;
+    sections.forEach(function (section, i) { if (section && section.offsetTop <= mid) current = i; });
+    links.forEach(function (link, i) {
+      if (i === current) link.setAttribute("aria-current", "true");
+      else link.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("scroll", mark, { passive: true });
+  mark();
+})();
+</script>
+</body>
+</html>
